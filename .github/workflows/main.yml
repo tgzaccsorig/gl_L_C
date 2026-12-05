@@ -1,0 +1,37 @@
+name: Build ChatGuard
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Unzip source
+        run: |
+          ZIP=$(ls ChatGuard*-source.zip 2>/dev/null | head -n 1)
+          if [ -n "$ZIP" ]; then
+            unzip -o "$ZIP"
+          fi
+          test -f ChatGuard/pom.xml
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build
+        run: mvn -B package
+        working-directory: ChatGuard
+
+      - name: Upload jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChatGuard-jar
+          path: ChatGuard/target/ChatGuard-*.jar
